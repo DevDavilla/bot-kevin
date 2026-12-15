@@ -100,7 +100,7 @@ module.exports = {
           `<:00roxo_game2QN:1566935168072028170> **COMO PARTICIPAR?**\n` +
           `Confira todos os requisitos e participe pelo canal oficial:\n\n` +
           `<:01roxo1_setinha2qn:1557534911722684503> <#${SORTEIO_CHANNEL_ID}>\n\n` +
-          `<:01roxo1_heartzin2qn:1560755559685292062> **Não fique de fora. Boa sorte!**`,
+          `<a:01roxo1_heartzin2qn:1560755559685292062> **Não fique de fora. Boa sorte!**`,
       )
       .setColor(0x962dc0)
       .setImage(BANNER_URL)
