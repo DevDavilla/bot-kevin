@@ -96,11 +96,11 @@ module.exports = {
           `É hora de participar! Em comemoração à nossa parceria, preparamos um sorteio especial para vocês!\n\n` +
           `<:00roxo_game2QN:1566935168072028170> **2 GANHADORES — 250 ROBUX PARA CADA!**\n\n` +
           `<:04branco_registro2qn:1568402354037063820> **QUANDO?**\n` +
-          `Amanhã, **16/12, às 19h00** (Horário de Brasília).\n\n` +
+          `Amanhã, **16/12, às 16h00** (Horário de Brasília).\n\n` +
           `<:00roxo_game2QN:1566935168072028170> **COMO PARTICIPAR?**\n` +
           `Confira todos os requisitos e participe pelo canal oficial:\n\n` +
           `<:01roxo1_setinha2qn:1557534911722684503> <#${SORTEIO_CHANNEL_ID}>\n\n` +
-          `a:01roxo1_heartzin2qn:1560755559685292062> **Não fique de fora. Boa sorte!**`,
+          `<:01roxo1_heartzin2qn:1560755559685292062> **Não fique de fora. Boa sorte!**`,
       )
       .setColor(0x962dc0)
       .setImage(BANNER_URL)
