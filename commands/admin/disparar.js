@@ -1,4 +1,3 @@
-// commands/admin/disparar.js
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -8,8 +7,11 @@ const {
 } = require("discord.js");
 
 const OWNER_LOG_ID = "1551147533454282806";
+const SORTEIO_CHANNEL_ID = "1548849786625597591";
 
-// Auxiliar Whitelist
+const BANNER_URL =
+  "https://cdn.discordapp.com/attachments/1541671132632064070/1582470447994380288/Sorteio_de_500_Robux_Neon.png?ex=6b22ddf3&is=6b218c73&hm=6abe64d8bcf45af794f407d2dca27d2186655ba59fc495f03d3a2e54d5912869&";
+
 const getWhitelistIds = () => {
   const whitelistEnv = process.env.WHITELIST_IDS || "";
   return whitelistEnv
@@ -18,16 +20,16 @@ const getWhitelistIds = () => {
     .filter((id) => id.length > 0);
 };
 
-// Função de pausa (delay)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 module.exports = {
   name: "disparar",
   description:
-    "Envia disparo curto de anúncio da tag do servidor no PV dos membros dos cargos informados (com deduplicação).",
+    "Envia anúncio do sorteio de 500 Robux no PV dos membros dos cargos informados.",
   async execute(message, args) {
     // 1. Validação de Whitelist
     const whitelist = getWhitelistIds();
+
     if (
       !whitelist.includes(message.author.id) &&
       message.author.id !== OWNER_LOG_ID
@@ -37,7 +39,7 @@ module.exports = {
       );
     }
 
-    // 2. Identificação dos Cargos (Menções ou IDs passados nos argumentos)
+    // 2. Identificação dos Cargos
     const roleMentions = message.mentions.roles;
     const roleIdsFromArgs = args.filter((arg) => /^\d{17,20}$/.test(arg));
 
@@ -61,10 +63,9 @@ module.exports = {
       );
     }
 
-    // Garante a busca atualizada de todos os membros do servidor
+    // Busca atualizada dos membros
     await message.guild.members.fetch().catch(() => {});
 
-    // Coleta membros únicos de todos os cargos informados (evitando duplicatas)
     const uniqueMembersMap = new Map();
 
     for (const role of rolesToTarget) {
@@ -87,18 +88,22 @@ module.exports = {
       .map((r) => `\`@${r.name}\``)
       .join(", ");
 
-    // 3. Montagem do Embed Curto e Objetivo (Somente Tag)
+    // 3. Embed do Sorteio
     const embedAnuncio = new EmbedBuilder()
-      .setTitle("<:00roxo2qnavisos:1556916486398939186> OII")
+      .setTitle("<:00roxo2qnavisos:1556916486398939186> SORTEIO DE 500 ROBUX!")
       .setDescription(
-        ` Você pode fortalecer a **2qn** colocando a nossa **tag do servidor** no perfil! <a:01roxo1_heart2qn:1560755540710260776>\n\n` +
-          `<:04branco_ponto2qn:1556901316230651954> Vá no seu perfil ou configurações do Discord.\n` +
-          `<:04branco_ponto2qn:1556901316230651954> Em **Tag do servidor**, equipe a tag da **2qn** e ganhe o cargo exclusivo na hora.`,
+        `<a:00roxo_core2qn:1560755561421873195> **A TALKYNUS E A 2QN ESTÃO JUNTOS NESSA!**\n\n` +
+          `É hora de participar! Em comemoração à nossa parceria, preparamos um sorteio especial para vocês!\n\n` +
+          `<:00roxo_game2QN:1566935168072028170> **2 GANHADORES — 250 ROBUX PARA CADA!**\n\n` +
+          `<:04branco_registro2qn:1568402354037063820> **QUANDO?**\n` +
+          `Amanhã, **16/12, às 19h00** (Horário de Brasília).\n\n` +
+          `<:00roxo_game2QN:1566935168072028170> **COMO PARTICIPAR?**\n` +
+          `Confira todos os requisitos e participe pelo canal oficial:\n\n` +
+          `<:01roxo1_setinha2qn:1557534911722684503> <#${SORTEIO_CHANNEL_ID}>\n\n` +
+          `a:01roxo1_heartzin2qn:1560755559685292062> **Não fique de fora. Boa sorte!**`,
       )
       .setColor(0x962dc0)
-      .setImage(
-        "https://media.discordapp.net/attachments/1567735929920028874/1574944986296877146/Logo_2QN_Roxo_com_Coroa.png?ex=6b077d51&is=6b062bd1&hm=12e094c853fcd15277dc2512d3fbfca6ddd03a674ef90a5f57e6a6f8977398ab&format=webp&quality=lossless&width=1536&height=512",
-      )
+      .setImage(BANNER_URL)
       .setFooter({
         text: "2qn • meu caráter não tem nada a ver com meu instinto",
       })
@@ -120,7 +125,10 @@ module.exports = {
     );
 
     const previewMsg = await message.channel.send({
-      content: `📋 **PRÉVIA DO DISPARO PARA OS CARGOS:**\n${rolesNamesFormatted}\n*(Total de membros únicos após remoção de duplicatas: **${targetMembersArray.length}**)*\n\nConfirme abaixo se a mensagem está correta antes de iniciar o envio:`,
+      content:
+        `📋 **PRÉVIA DO DISPARO PARA OS CARGOS:**\n${rolesNamesFormatted}\n` +
+        `*(Total de membros únicos: **${targetMembersArray.length}**)*\n\n` +
+        `Confirme abaixo se a mensagem está correta antes de iniciar o envio:`,
       embeds: [embedAnuncio],
       components: [rowConfirm],
     });
@@ -149,12 +157,15 @@ module.exports = {
 
       if (interaction.customId === "confirm_disparo") {
         await interaction.update({
-          content: `⏳ **Disparo iniciado em segundo plano!** O progresso e relatório final serão enviados no seu PV (<@${OWNER_LOG_ID}>).`,
+          content:
+            `⏳ **Disparo do sorteio iniciado em segundo plano!** ` +
+            `O progresso e relatório final serão enviados no seu PV (<@${OWNER_LOG_ID}>).`,
           components: [],
         });
+
         collector.stop();
 
-        // 5. Início do Algoritmo de Envio em Fila Seguro
+        // 5. Envio em fila
         let successCount = 0;
         let failCount = 0;
         let processed = 0;
@@ -167,7 +178,8 @@ module.exports = {
         if (ownerUser) {
           await ownerUser
             .send(
-              `🚀 **DISPARO DE TAG INICIADO**\nAlvos: ${rolesNamesFormatted} (${total} membros únicos).\nModo Ultra-Seguro ativo (Delays e Pausas por Lote).`,
+              `🚀 **DISPARO DO SORTEIO INICIADO**\n` +
+                `Alvos: ${rolesNamesFormatted} (${total} membros únicos).`,
             )
             .catch(() => {});
         }
@@ -184,38 +196,41 @@ module.exports = {
 
           processed++;
 
-          // Atualização periódica no PV a cada 50 envios
+          // Atualização periódica
           if (processed % 50 === 0 && ownerUser) {
             await ownerUser
               .send(
-                `📊 **Progresso do Disparo (Tag):** \`${processed}/${total}\` (${Math.round((processed / total) * 100)}\%)\n🟢 Sucessos: ${successCount} | 🔴 Falhas/DM Fechada: ${failCount}`,
+                `📊 **Progresso do Disparo (Sorteio):** \`${processed}/${total}\` ` +
+                  `(${Math.round((processed / total) * 100)}%)\n` +
+                  `🟢 Sucessos: ${successCount} | 🔴 Falhas/DM Fechada: ${failCount}`,
               )
               .catch(() => {});
           }
 
-          // Delay Seguro Individual entre DMs (3 a 4.5 segundos)
+          // Delay individual
           const randomDelay = Math.floor(Math.random() * 1500) + 3000;
           await sleep(randomDelay);
 
-          // Pausa Estratégica de Lote: A cada 20 mensagens, descansa 2 minutos (120.000 ms)
+          // Pausa por lote
           if (processed % 20 === 0 && processed < total) {
             if (ownerUser) {
               await ownerUser
                 .send(
-                  `⏳ **Pausa de Segurança:** Lote de 20 DMs atingido. Aguardando 2 minutos para esfriar na API do Discord...`,
+                  `⏳ **Pausa:** Lote de 20 mensagens concluído. Aguardando 2 minutos.`,
                 )
                 .catch(() => {});
             }
+
             await sleep(120000);
           }
         }
 
-        // 6. Relatório Final no PV do Dono
+        // 6. Relatório Final
         if (ownerUser) {
           const reportEmbed = new EmbedBuilder()
-            .setTitle("✅ DISPARO DE TAG CONCLUÍDO")
+            .setTitle("✅ DISPARO DO SORTEIO CONCLUÍDO")
             .setDescription(
-              `O envio de anúncios da tag foi finalizado com sucesso!\n\n` +
+              `O envio dos anúncios do sorteio foi finalizado!\n\n` +
                 `🎯 **Cargos Alvo:** ${rolesNamesFormatted}\n` +
                 `👥 **Total de Membros Únicos:** \`${total}\`\n` +
                 `🟢 **Entregues no PV:** \`${successCount}\`\n` +
